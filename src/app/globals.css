@@ -1,0 +1,143 @@
+@import "tailwindcss";
+
+/* Leonexia colours and fonts. Use them as classes, e.g. text-green or bg-paper. */
+@theme {
+  --color-ink: #111111;
+  --color-deep: #0e2b25;
+  --color-green: #1b6b34;
+  --color-forest: #134e26;
+  --color-lime: #9acd00;
+  --color-lime-soft: #b6e32e;
+  --color-body: #2f4f49;
+  --color-muted: #526d66;
+  --color-paper: #f9f9f9;
+  --color-night: #0b1a1a;
+  --color-mint: #e3f2e6;
+  --color-lime-tint: #e6f2c2;
+}
+
+@theme inline {
+  --font-sans: var(--font-inter), system-ui, sans-serif;
+  --font-display: var(--font-inter-tight), var(--font-inter), system-ui, sans-serif;
+}
+
+@layer base {
+  body {
+    background: var(--color-paper);
+    color: var(--color-ink);
+  }
+  :focus-visible {
+    outline: 2px solid var(--color-lime);
+    outline-offset: 3px;
+  }
+  /* Keep the item you Tab to clear of the reading bars on articles and case studies. */
+  @media (width < 64rem) {
+    html:has([data-dock]) { scroll-padding-block: 80px 100px; }
+  }
+  /* Stop the page scrolling behind the open phone menu. */
+  html:has(dialog[open]) {
+    overflow: hidden;
+  }
+}
+
+/* Frosted glass card. */
+@utility glass {
+  background: linear-gradient(135deg, rgb(255 255 255 / 0.7), rgb(255 255 255 / 0.28));
+  border: 1px solid rgb(255 255 255 / 0.7);
+  box-shadow: 0 0 0 1px rgb(14 43 37 / 0.06), 0 24px 60px -28px rgb(14 43 37 / 0.35), inset 0 1px 0 rgb(255 255 255 / 0.7);
+  backdrop-filter: blur(24px) saturate(140%);
+}
+
+@layer components {
+  /* Faint squared-paper background that drifts slowly while you scroll. */
+  .grid-bg {
+    position: relative;
+    isolation: isolate;
+    overflow: clip;
+    view-timeline: --grid block;
+  }
+  .grid-bg::before {
+    content: "";
+    position: absolute;
+    inset: -180px 0;
+    z-index: -1;
+    pointer-events: none;
+    background-image:
+      radial-gradient(ellipse at center, transparent 30%, var(--color-paper) 85%),
+      linear-gradient(rgb(17 17 17 / 0.07) 1px, transparent 1px),
+      linear-gradient(90deg, rgb(17 17 17 / 0.07) 1px, transparent 1px);
+    background-size: auto, 48px 48px, 48px 48px;
+  }
+  @supports (animation-timeline: view()) {
+    .grid-bg::before {
+      animation: grid-drift linear both;
+      animation-timeline: --grid;
+    }
+  }
+
+  /* Folder: the three pictures pop out on hover or when focused. */
+  .folder-l, .folder-r, .folder-c { transition: transform 0.65s cubic-bezier(0.65, 0, 0.35, 1); }
+  .folder-l { transform: rotate(-12deg); transition-delay: 0.12s; }
+  .folder-r { transform: rotate(11deg); }
+  .folder-c { transition-delay: 0.24s; }
+  .folder:is(:hover, :focus-within) .folder-c { transform: translate(-3px, -27px) scale(1.22); transition-delay: 0s; }
+  .folder:is(:hover, :focus-within) .folder-l { transform: translate(-24px, -25px) rotate(-27deg) scale(1.22); transition-delay: 0.22s; }
+  .folder:is(:hover, :focus-within) .folder-r { transform: translate(20px, -24px) rotate(28deg) scale(1.21); transition-delay: 0.44s; }
+
+  /* Numbers that count up from 0 when you hover the row. */
+  .count { counter-reset: count var(--count); }
+  .count::before { content: counter(count); }
+  .counts:hover .count { animation: count-up 1.8s cubic-bezier(0.22, 1, 0.36, 1); }
+
+  /* "Try this, it's clickable" label flicker. */
+  .try-tag { animation: flick 3.2s ease-in-out infinite; }
+}
+
+@property --count {
+  syntax: "<integer>";
+  inherits: false;
+  initial-value: 0;
+}
+@keyframes count-up { from { --count: 0; } }
+@keyframes grid-drift { from { transform: translateY(-180px); } to { transform: translateY(180px); } }
+@keyframes flick {
+  0%, 55%, 83%, 100% { opacity: 1; transform: none; }
+  62% { opacity: 0.25; transform: translateX(-2px); }
+  69% { opacity: 1; transform: translateX(2px); }
+  76% { opacity: 0.35; transform: translateX(-1px); }
+}
+
+/* People who ask their device for less motion get none. */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation: none !important;
+    transition-duration: 0.01ms !important;
+    transition-delay: 0s !important;
+  }
+}
+
+@layer components {
+  /* Dark green-black panel used behind white text. */
+  .dark-panel {
+    background: radial-gradient(90% 120% at 85% 0%, rgb(27 107 52 / 0.45), transparent 60%), var(--color-night);
+    border: 1px solid rgb(255 255 255 / 0.14);
+  }
+
+  /* Room for the reading bar at the bottom of articles and case studies on small screens. */
+  @media (width < 64rem) {
+    body:has([data-dock]) footer { padding-bottom: 96px; }
+  }
+
+  /* Careers page: big outlined words sliding sideways. */
+  .ticker { animation: ticker 60s linear infinite; }
+
+  /* About page: slow pulse on the rings, and pinned cards that straighten on hover. */
+  .pulse-ring { transform-box: fill-box; transform-origin: center; animation: pulse-ring 7s ease-in-out infinite; }
+  .hang { transform-origin: 50% 0; transition: transform 0.7s cubic-bezier(0.22, 1, 0.36, 1); }
+  .hang { transform: rotate(var(--tilt)); }
+  @media (min-width: 64rem) {
+    .hang:hover { transform: rotate(0deg) translateY(-6px); }
+  }
+}
+@keyframes ticker { to { transform: translateX(-50%); } }
+@keyframes pulse-ring { 0%, 100% { opacity: 0.45; transform: scale(1); } 50% { opacity: 1; transform: scale(1.05); } }
